@@ -3,10 +3,7 @@ package org.example.extraxredit3dshapes;
 import javafx.geometry.Bounds;
 import javafx.scene.Group;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.PhongMaterial;
-import javafx.scene.shape.MeshView;
 import javafx.scene.transform.Rotate;
 
 import org.fxyz3d.importers.Importer3D;
@@ -126,31 +123,6 @@ public class Gear {
         holder.setTranslateY(y);
         holder.setTranslateZ(z);
 
-        // Apply material
-        PhongMaterial material = new PhongMaterial(color);
-
-        material.setSpecularColor(Color.WHITE);
-        material.setSpecularPower(32);
-
-        applyMaterial(mesh, material);
-    }
-
-    // Recursively color imported meshes
-    private void applyMaterial(Node node,
-                               PhongMaterial material) {
-
-        if (node instanceof MeshView meshView) {
-            meshView.setMaterial(material);
-        }
-
-        if (node instanceof Parent parent) {
-
-            for (Node child :
-                    parent.getChildrenUnmodifiable()) {
-
-                applyMaterial(child, material);
-            }
-        }
     }
 
     // Connect this gear to another gear

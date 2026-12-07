@@ -13,6 +13,9 @@ import javafx.scene.shape.Shape3D;
 import javafx.scene.text.Text;
 import javafx.scene.transform.Rotate;
 import javafx.stage.Stage;
+import javafx.scene.paint.PhongMaterial;
+import javafx.scene.paint.Material;
+import javafx.scene.shape.MeshView;
 
 import java.util.HashSet;
 import java.util.List;
@@ -216,6 +219,20 @@ public class ModelView extends Application {
                 0, 0, 0,
                 TEETH, Color.PLUM
         );
+
+        applyMaterial(g1.getHolder(), createMaterial(Color.DODGERBLUE));
+        applyMaterial(g2.getHolder(), createMaterial(Color.SILVER));
+        applyMaterial(g3.getHolder(), createMaterial(Color.SILVER));
+        applyMaterial(g4.getHolder(), createMaterial(Color.GOLDENROD));
+        applyMaterial(g5.getHolder(), createMaterial(Color.GOLDENROD));
+        applyMaterial(g6.getHolder(), createMaterial(Color.GOLDENROD));
+        applyMaterial(g7.getHolder(), createMaterial(Color.MEDIUMSEAGREEN));
+        applyMaterial(g8.getHolder(), createMaterial(Color.MEDIUMSEAGREEN));
+        applyMaterial(g9.getHolder(), createMaterial(Color.MEDIUMSEAGREEN));
+        applyMaterial(g10.getHolder(), createMaterial(Color.web("#B87333")));
+        applyMaterial(g11.getHolder(), createMaterial(Color.SILVER));
+        applyMaterial(g12.getHolder(), createMaterial(Color.CRIMSON));
+
 
         Group boxObject = createMovableShape(
                 new Box(150, 150, 150),
@@ -625,12 +642,31 @@ public class ModelView extends Application {
                                      double x,
                                      double y,
                                      double z) {
-        shape.setMaterial(new javafx.scene.paint.PhongMaterial(color));
+        shape.setMaterial(createMaterial(color));
         Group object = new Group(shape);
         object.setTranslateX(x);
         object.setTranslateY(y);
         object.setTranslateZ(z);
         return object;
+    }
+
+    private PhongMaterial createMaterial(Color color) {
+        PhongMaterial material = new PhongMaterial(color);
+        material.setSpecularColor(Color.WHITE);
+        material.setSpecularPower(64);
+        return material;
+    }
+
+    private void applyMaterial(Node node, Material material) {
+        if (node instanceof MeshView meshView) {
+            meshView.setMaterial(material);
+        }
+
+        if (node instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                applyMaterial(child, material);
+            }
+        }
     }
 
     private Group createCoordinateSystem() {
