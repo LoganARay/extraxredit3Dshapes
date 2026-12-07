@@ -13,12 +13,15 @@ import org.fxyz3d.importers.Importer3D;
 import org.fxyz3d.importers.Model3D;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Gear {
 
     private final Group holder;
     private final Group spinner;
     private final int teeth;
+    private final List<Component> components = new ArrayList<>();
 
     public Gear(String file,
                 double size,
@@ -47,6 +50,34 @@ public class Gear {
 
         // Obtain original dimensions
         Bounds bounds = mesh.getBoundsInLocal();
+
+        // Split grouped OBJ parts onto individual pivots so assembled gears
+        // can rotate independently around their own centers.
+        if (mesh.getChildren().size() > 1) {
+            List<Node> parts = new ArrayList<>(mesh.getChildren());
+            mesh.getChildren().clear();
+
+            for (Node part : parts) {
+                Bounds partBounds = part.getBoundsInLocal();
+                double centerX =
+                        (partBounds.getMinX() + partBounds.getMaxX()) / 2;
+                double centerY =
+                        (partBounds.getMinY() + partBounds.getMaxY()) / 2;
+
+                Group componentSpinner = new Group(part);
+                part.setTranslateX(-centerX);
+                part.setTranslateY(-centerY);
+                componentSpinner.setTranslateX(centerX);
+                componentSpinner.setTranslateY(centerY);
+                componentSpinner.setRotationAxis(Rotate.Z_AXIS);
+                mesh.getChildren().add(componentSpinner);
+
+                double radius = Math.max(
+                        partBounds.getWidth(), partBounds.getHeight()
+                ) / 2;
+                components.add(new Component(componentSpinner, radius));
+            }
+        }
 
         // Center the model
         mesh.setTranslateX(
@@ -162,6 +193,10 @@ public class Gear {
         return teeth;
     }
 
+    public List<Component> getComponents() {
+        return List.copyOf(components);
+    }
+
     public void setPosition(double x,
                             double y,
                             double z) {
@@ -169,5 +204,28 @@ public class Gear {
         holder.setTranslateX(x);
         holder.setTranslateY(y);
         holder.setTranslateZ(z);
+    }
+
+    public static final class Component {
+
+        private final Group spinner;
+        private final double radius;
+
+        private Component(Group spinner, double radius) {
+            this.spinner = spinner;
+            this.radius = radius;
+        }
+
+        public void connectTo(Component drivingComponent) {
+            double ratio = drivingComponent.radius / radius;
+            spinner.rotateProperty().bind(
+                    drivingComponent.spinner.rotateProperty()
+                            .multiply(-ratio)
+            );
+        }
+
+        public void setAngle(double angle) {
+            spinner.setRotate(angle);
+        }
     }
 }

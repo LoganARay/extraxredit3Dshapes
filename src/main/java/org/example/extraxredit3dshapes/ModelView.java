@@ -2,13 +2,20 @@ package org.example.extraxredit3dshapes;
 
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
+import javafx.geometry.Point3D;
 import javafx.scene.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Box;
+import javafx.scene.shape.Cylinder;
+import javafx.scene.shape.Sphere;
+import javafx.scene.shape.Shape3D;
+import javafx.scene.text.Text;
 import javafx.scene.transform.Rotate;
 import javafx.stage.Stage;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class ModelView extends Application {
@@ -24,6 +31,11 @@ public class ModelView extends Application {
 
     private double mouseX;
     private double mouseY;
+
+    private Group draggedObject;
+    private Point3D dragPlanePoint;
+    private Point3D dragStartPoint;
+    private Point3D dragStartPosition;
 
     private double motorAngle = 0;
     private double motorRPM = 12;
@@ -47,6 +59,7 @@ public class ModelView extends Application {
                 rotateX, rotateY
         );
 
+        modelGroup.getChildren().add(createCoordinateSystem());
         root.getChildren().add(modelGroup);
 
         // =========================================
@@ -173,6 +186,80 @@ public class ModelView extends Application {
         );
 
         // =========================================
+        // IMPORTED MODEL PREVIEWS
+        // =========================================
+
+        Gear importedGear = new Gear(
+                "gear.obj", 160,
+                800, 0, 0,
+                0, 0, 0,
+                TEETH, Color.LIGHTCORAL
+        );
+
+        Gear importedGear1 = new Gear(
+                "gear_01.obj", 160,
+                1000, 0, 0,
+                0, 0, 0,
+                TEETH, Color.LIGHTGREEN
+        );
+
+        Gear importedGear2 = new Gear(
+                "gear_02.obj", 160,
+                1200, 0, 0,
+                0, 0, 0,
+                TEETH, Color.LIGHTSKYBLUE
+        );
+
+        Gear importedGear3 = new Gear(
+                "gear_03.obj", 160,
+                1400, 0, 0,
+                0, 0, 0,
+                TEETH, Color.PLUM
+        );
+
+        Group boxObject = createMovableShape(
+                new Box(150, 150, 150),
+                Color.ORANGE, 1650, 350, 0
+        );
+        Group sphereObject = createMovableShape(
+                new Sphere(85),
+                Color.CORNFLOWERBLUE, 1880, 350, 0
+        );
+        Group cylinderObject = createMovableShape(
+                new Cylinder(75, 170),
+                Color.MEDIUMAQUAMARINE, 2110, 350, 0
+        );
+
+        List<Gear.Component> importedComponents =
+                importedGear.getComponents();
+        if (importedComponents.size() != 10) {
+            throw new IllegalStateException(
+                    "Expected 10 separate gears in gear.obj, found "
+                            + importedComponents.size()
+            );
+        }
+
+        importedComponents.get(9).connectTo(importedComponents.get(0));
+        importedComponents.get(8).connectTo(importedComponents.get(9));
+        importedComponents.get(6).connectTo(importedComponents.get(8));
+        importedComponents.get(7).connectTo(importedComponents.get(6));
+        importedComponents.get(5).connectTo(importedComponents.get(6));
+        importedComponents.get(4).connectTo(importedComponents.get(5));
+        importedComponents.get(3).connectTo(importedComponents.get(4));
+        importedComponents.get(2).connectTo(importedComponents.get(3));
+        importedComponents.get(1).connectTo(importedComponents.get(2));
+
+        importedGear1.getSpinner().rotateProperty().bind(
+                g1.getSpinner().rotateProperty()
+        );
+        importedGear2.getSpinner().rotateProperty().bind(
+                g1.getSpinner().rotateProperty()
+        );
+        importedGear3.getSpinner().rotateProperty().bind(
+                g1.getSpinner().rotateProperty()
+        );
+
+        // =========================================
         // CONNECT ALL 12 GEARS
         // =========================================
 
@@ -201,7 +288,14 @@ public class ModelView extends Application {
                 g9.getHolder(),
                 g10.getHolder(),
                 g11.getHolder(),
-                g12.getHolder()
+                g12.getHolder(),
+                importedGear.getHolder(),
+                importedGear1.getHolder(),
+                importedGear2.getHolder(),
+                importedGear3.getHolder(),
+                boxObject,
+                sphereObject,
+                cylinderObject
         );
 
         // =========================================
@@ -214,9 +308,9 @@ public class ModelView extends Application {
         camera.setNearClip(0.1);
         camera.setFarClip(20000);
 
-        camera.setTranslateX(150);
+        camera.setTranslateX(620);
         camera.setTranslateY(-100);
-        camera.setTranslateZ(-1800);
+        camera.setTranslateZ(-2700);
 
         camera.setFieldOfView(45);
 
@@ -295,9 +389,9 @@ public class ModelView extends Application {
 
                 case R -> {
 
-                    camera.setTranslateX(150);
+                    camera.setTranslateX(620);
                     camera.setTranslateY(-100);
-                    camera.setTranslateZ(-1800);
+                    camera.setTranslateZ(-2700);
 
                     rotateX.setAngle(-15);
                     rotateY.setAngle(25);
@@ -322,16 +416,74 @@ public class ModelView extends Application {
         );
 
         // =========================================
-        // MOUSE ROTATION
+        // MOUSE OBJECT MOVEMENT AND ROTATION
         // =========================================
 
         scene.setOnMousePressed(event -> {
 
             mouseX = event.getSceneX();
             mouseY = event.getSceneY();
+
+            Node pickedNode =
+                    event.getPickResult().getIntersectedNode();
+            while (pickedNode != null
+                    && pickedNode.getParent() != modelGroup) {
+                pickedNode = pickedNode.getParent();
+            }
+
+            draggedObject = pickedNode instanceof Group group
+                    ? group : null;
+
+            if (draggedObject != null) {
+                dragPlanePoint =
+                        draggedObject.localToScene(Point3D.ZERO);
+                Point3D startIntersection = intersectDragPlane(
+                        mouseX, mouseY, dragPlanePoint, camera, scene
+                );
+
+                if (startIntersection != null) {
+                    dragStartPoint =
+                            modelGroup.sceneToLocal(startIntersection);
+                    dragStartPosition = new Point3D(
+                            draggedObject.getTranslateX(),
+                            draggedObject.getTranslateY(),
+                            draggedObject.getTranslateZ()
+                    );
+                } else {
+                    draggedObject = null;
+                }
+            }
         });
 
         scene.setOnMouseDragged(event -> {
+
+            if (draggedObject != null) {
+                Point3D intersection = intersectDragPlane(
+                        event.getSceneX(),
+                        event.getSceneY(),
+                        dragPlanePoint,
+                        camera,
+                        scene
+                );
+
+                if (intersection != null) {
+                    Point3D currentPoint =
+                            modelGroup.sceneToLocal(intersection);
+                    Point3D movement =
+                            currentPoint.subtract(dragStartPoint);
+
+                    draggedObject.setTranslateX(
+                            dragStartPosition.getX() + movement.getX()
+                    );
+                    draggedObject.setTranslateY(
+                            dragStartPosition.getY() + movement.getY()
+                    );
+                    draggedObject.setTranslateZ(
+                            dragStartPosition.getZ() + movement.getZ()
+                    );
+                }
+                return;
+            }
 
             double deltaX =
                     event.getSceneX() - mouseX;
@@ -350,6 +502,8 @@ public class ModelView extends Application {
             mouseX = event.getSceneX();
             mouseY = event.getSceneY();
         });
+
+        scene.setOnMouseReleased(event -> draggedObject = null);
 
         // Mouse wheel zoom
         scene.setOnScroll(event -> {
@@ -393,6 +547,9 @@ public class ModelView extends Application {
                                     motorRPM * 6 * deltaTime;
 
                             g1.getSpinner().setRotate(
+                                    motorAngle
+                            );
+                            importedComponents.get(0).setAngle(
                                     motorAngle
                             );
                         }
@@ -461,5 +618,90 @@ public class ModelView extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    private Group createMovableShape(Shape3D shape,
+                                     Color color,
+                                     double x,
+                                     double y,
+                                     double z) {
+        shape.setMaterial(new javafx.scene.paint.PhongMaterial(color));
+        Group object = new Group(shape);
+        object.setTranslateX(x);
+        object.setTranslateY(y);
+        object.setTranslateZ(z);
+        return object;
+    }
+
+    private Group createCoordinateSystem() {
+        Group axes = new Group();
+        axes.setMouseTransparent(true);
+
+        Box xAxis = new Box(2000, 3, 3);
+        xAxis.setMaterial(new javafx.scene.paint.PhongMaterial(Color.RED));
+
+        Box yAxis = new Box(3, 2000, 3);
+        yAxis.setMaterial(new javafx.scene.paint.PhongMaterial(Color.LIMEGREEN));
+
+        Box zAxis = new Box(3, 3, 2000);
+        zAxis.setMaterial(new javafx.scene.paint.PhongMaterial(Color.DODGERBLUE));
+
+        Text xLabel = createAxisLabel("X", Color.RED, 1020, 0, 0);
+        Text yLabel = createAxisLabel("Y", Color.LIMEGREEN, 0, 1020, 0);
+        Text zLabel = createAxisLabel("Z", Color.DODGERBLUE, 0, 0, 1020);
+
+        axes.getChildren().addAll(xAxis, yAxis, zAxis, xLabel, yLabel, zLabel);
+        return axes;
+    }
+
+    private Text createAxisLabel(String label,
+                                 Color color,
+                                 double x,
+                                 double y,
+                                 double z) {
+        Text text = new Text(label);
+        text.setFill(color);
+        text.setScaleX(4);
+        text.setScaleY(4);
+        text.setTranslateX(x);
+        text.setTranslateY(y);
+        text.setTranslateZ(z);
+        return text;
+    }
+
+    private Point3D intersectDragPlane(double sceneX,
+                                       double sceneY,
+                                       Point3D planePoint,
+                                       PerspectiveCamera camera,
+                                       Scene scene) {
+        double halfHeight = Math.tan(
+                Math.toRadians(camera.getFieldOfView() / 2)
+        );
+        double aspectRatio = scene.getWidth() / scene.getHeight();
+        double cameraX = (2 * sceneX / scene.getWidth() - 1)
+                * aspectRatio * halfHeight;
+        double cameraY = (2 * sceneY / scene.getHeight() - 1)
+                * halfHeight;
+
+        Point3D rayOrigin = camera.localToScene(Point3D.ZERO);
+        Point3D rayDirection = camera.localToScene(
+                new Point3D(cameraX, cameraY, 1)
+        ).subtract(rayOrigin).normalize();
+        Point3D planeNormal = camera.localToScene(
+                new Point3D(0, 0, 1)
+        ).subtract(rayOrigin).normalize();
+
+        double denominator = rayDirection.dotProduct(planeNormal);
+        if (Math.abs(denominator) < 1e-8) {
+            return null;
+        }
+
+        double distance = planePoint.subtract(rayOrigin)
+                .dotProduct(planeNormal) / denominator;
+        if (distance < 0) {
+            return null;
+        }
+
+        return rayOrigin.add(rayDirection.multiply(distance));
     }
 }
