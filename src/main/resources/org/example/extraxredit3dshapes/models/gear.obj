@@ -1,5 +1,6 @@
 # Blender v2.93.1 OBJ File: 'GEAR ASSET.blend'
 # www.blender.org
+mtllib gear.mtl
 g Cylinder.025_Cylinder.027
 v 17.288589 -2.973127 -0.000000
 v 17.364231 -2.993396 -0.000000
