@@ -2,30 +2,25 @@ package org.example.extraxredit3dshapes;
 
 import javafx.animation.AnimationTimer;
 import javafx.application.Application;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.*;
-import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.PhongMaterial;
-import javafx.scene.shape.MeshView;
-import javafx.scene.shape.DrawMode;
 import javafx.scene.transform.Rotate;
 import javafx.stage.Stage;
 
 import java.util.HashSet;
 import java.util.Set;
 
-
 public class ModelView extends Application {
 
-    private final Set<KeyCode> pressedKeys = new HashSet<>();
+    private final Set<KeyCode> pressedKeys =
+            new HashSet<>();
 
-    private final Rotate rotateX = new Rotate(-15, Rotate.X_AXIS);
-    private final Rotate rotateY = new Rotate(25, Rotate.Y_AXIS);
+    private final Rotate rotateX =
+            new Rotate(-15, Rotate.X_AXIS);
+
+    private final Rotate rotateY =
+            new Rotate(25, Rotate.Y_AXIS);
 
     private double mouseX;
     private double mouseY;
@@ -34,19 +29,13 @@ public class ModelView extends Application {
     private double motorRPM = 12;
 
     private boolean motorRunning = true;
-    private int direction = 1;
 
     private final String MODEL = "gear_02.obj";
+
     private final double SIZE = 250;
     private final double SPACING = 230;
-    private final int TEETH = 20;
 
-    private final String BUTTON_STYLE =
-            "-fx-background-color: #39334F;" +
-                    "-fx-text-fill: white;" +
-                    "-fx-font-size: 13px;" +
-                    "-fx-background-radius: 8;" +
-                    "-fx-cursor: hand;";
+    private final int TEETH = 20;
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -54,11 +43,14 @@ public class ModelView extends Application {
         Group root = new Group();
         Group modelGroup = new Group();
 
-        modelGroup.getTransforms().addAll(rotateX, rotateY);
+        modelGroup.getTransforms().addAll(
+                rotateX, rotateY
+        );
+
         root.getChildren().add(modelGroup);
 
         // =========================================
-        // CREATE ALL 12 GEARS
+        // GEAR 1 - Main driving gear
         // =========================================
 
         Gear g1 = new Gear(
@@ -67,6 +59,10 @@ public class ModelView extends Application {
                 0, 0, 0,
                 TEETH, Color.DODGERBLUE
         );
+
+        // =========================================
+        // GEARS 2 AND 3 - Vertical gears
+        // =========================================
 
         Gear g2 = new Gear(
                 MODEL, SIZE,
@@ -82,12 +78,20 @@ public class ModelView extends Application {
                 TEETH, Color.SILVER
         );
 
+        // =========================================
+        // GEAR 4 - Turns the rotation 90 degrees
+        // =========================================
+
         Gear g4 = new Gear(
                 MODEL, SIZE,
                 SPACING * 2, 120, 120,
                 90, 0, 0,
                 TEETH, Color.GOLDENROD
         );
+
+        // =========================================
+        // GEARS 5 AND 6 - Flat horizontal gears
+        // =========================================
 
         Gear g5 = new Gear(
                 MODEL, SIZE,
@@ -103,12 +107,20 @@ public class ModelView extends Application {
                 TEETH, Color.GOLDENROD
         );
 
+        // =========================================
+        // GEAR 7 - Sideways gear
+        // =========================================
+
         Gear g7 = new Gear(
                 MODEL, SIZE,
                 -120, 120, 240,
                 0, 90, 0,
                 TEETH, Color.MEDIUMSEAGREEN
         );
+
+        // =========================================
+        // GEARS 8 AND 9 - Vertical sideways gears
+        // =========================================
 
         Gear g8 = new Gear(
                 MODEL, SIZE,
@@ -124,12 +136,20 @@ public class ModelView extends Application {
                 TEETH, Color.MEDIUMSEAGREEN
         );
 
+        // =========================================
+        // GEAR 10 - Returns to original orientation
+        // =========================================
+
         Gear g10 = new Gear(
                 MODEL, SIZE,
                 0, 120 - SPACING * 2, 120,
                 0, 0, 0,
                 TEETH, Color.web("#B87333")
         );
+
+        // =========================================
+        // GEAR 11 - Upper vertical gear
+        // =========================================
 
         Gear g11 = new Gear(
                 MODEL, SIZE,
@@ -138,22 +158,22 @@ public class ModelView extends Application {
                 TEETH, Color.SILVER
         );
 
+        // =========================================
+        // GEAR 12 - Diagonal gear
+        // =========================================
+
         Gear g12 = new Gear(
                 MODEL, SIZE,
                 SPACING + SPACING / Math.sqrt(2),
-                120 - SPACING * 2 + SPACING / Math.sqrt(2),
+                120 - SPACING * 2
+                        + SPACING / Math.sqrt(2),
                 120,
                 0, 0, 45,
                 TEETH, Color.CRIMSON
         );
 
-        Gear[] gears = {
-                g1, g2, g3, g4, g5, g6,
-                g7, g8, g9, g10, g11, g12
-        };
-
         // =========================================
-        // CONNECT GEARS
+        // CONNECT ALL 12 GEARS
         // =========================================
 
         g2.connectTo(g1);
@@ -168,21 +188,37 @@ public class ModelView extends Application {
         g11.connectTo(g10);
         g12.connectTo(g11);
 
-        for (Gear gear : gears) {
-            modelGroup.getChildren().add(gear.getHolder());
-        }
+        // Add every gear to the scene
+        modelGroup.getChildren().addAll(
+                g1.getHolder(),
+                g2.getHolder(),
+                g3.getHolder(),
+                g4.getHolder(),
+                g5.getHolder(),
+                g6.getHolder(),
+                g7.getHolder(),
+                g8.getHolder(),
+                g9.getHolder(),
+                g10.getHolder(),
+                g11.getHolder(),
+                g12.getHolder()
+        );
 
         // =========================================
         // CAMERA
         // =========================================
 
-        PerspectiveCamera camera = new PerspectiveCamera(true);
+        PerspectiveCamera camera =
+                new PerspectiveCamera(true);
 
         camera.setNearClip(0.1);
         camera.setFarClip(20000);
-        camera.setFieldOfView(45);
 
-        resetCamera(camera);
+        camera.setTranslateX(150);
+        camera.setTranslateY(-100);
+        camera.setTranslateZ(-1800);
+
+        camera.setFieldOfView(45);
 
         root.getChildren().add(camera);
 
@@ -190,17 +226,20 @@ public class ModelView extends Application {
         // LIGHTING
         // =========================================
 
-        AmbientLight ambient = new AmbientLight(
-                Color.color(0.45, 0.45, 0.45)
-        );
+        AmbientLight ambient =
+                new AmbientLight(
+                        Color.color(0.45, 0.45, 0.45)
+                );
 
-        PointLight light1 = new PointLight(Color.WHITE);
+        PointLight light1 =
+                new PointLight(Color.WHITE);
 
         light1.setTranslateX(-500);
         light1.setTranslateY(-500);
         light1.setTranslateZ(-700);
 
-        PointLight light2 = new PointLight(Color.LIGHTBLUE);
+        PointLight light2 =
+                new PointLight(Color.LIGHTBLUE);
 
         light2.setTranslateX(700);
         light2.setTranslateY(200);
@@ -211,563 +250,70 @@ public class ModelView extends Application {
         );
 
         // =========================================
-        // 3D SCENE
+        // SCENE
         // =========================================
 
-        SubScene subScene = new SubScene(
+        Scene scene = new Scene(
                 root,
-                1000,
+                1280,
                 800,
                 true,
-                SceneAntialiasing.DISABLED
+                SceneAntialiasing.BALANCED
         );
 
-        subScene.setFill(Color.web("#191B23"));
-
-        // Camera belongs ONLY to the SubScene
-        subScene.setCamera(camera);
-
-        StackPane modelPane = new StackPane(subScene);
-
-        modelPane.setMinSize(0, 0);
-        modelPane.setStyle(
-                "-fx-background-color: #191B23;"
-        );
-
-        subScene.widthProperty().bind(
-                modelPane.widthProperty()
-        );
-
-        subScene.heightProperty().bind(
-                modelPane.heightProperty()
-        );
-
-        // =========================================
-        // TOP HEADER
-        // =========================================
-
-        Label appTitle = createLabel(
-                "MECHANICAL GEAR SIMULATOR", 21
-        );
-
-        appTitle.setStyle(
-                "-fx-text-fill: white;" + "-fx-font-size: 21px;" + "-fx-font-weight: bold;"
-        );
-
-        Label subtitle = createLabel("Interactive 3D Visualization", 12);
-
-        subtitle.setStyle("-fx-text-fill: #B5A8DB;" + "-fx-font-size: 12px;");
-
-        VBox header = new VBox(4, appTitle, subtitle);
-
-        header.setPadding(new Insets(15, 22, 15, 22));
-
-        header.setStyle("-fx-background-color: #241D38;" + "-fx-border-color: #51446D;" + "-fx-border-width: 0 0 1 0;");
-
-        // =========================================
-        // CONTROL PANEL
-        // =========================================
-
-        VBox controlPanel = new VBox(12);
-
-        controlPanel.setPadding(new Insets(20));
-        controlPanel.setAlignment(Pos.TOP_CENTER);
-        controlPanel.setFillWidth(true);
-
-        controlPanel.setStyle("-fx-background-color: #241F35;");
-
-        Label title = createLabel("Gear Controls", 23);
-
-        title.setStyle("-fx-text-fill: white;" + "-fx-font-size: 23px;" + "-fx-font-weight: bold;");
-
-        Label statusLabel = createLabel("● MOTOR RUNNING", 13);
-
-        statusLabel.setStyle("-fx-text-fill: #4ADE80;" + "-fx-font-weight: bold;");
-
-        // =========================================
-        // PLAY AND PAUSE
-        // =========================================
-
-        Button playPauseButton = createButton("Pause");
-
-        playPauseButton.setStyle(
-                "-fx-background-color: #7653C9;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-cursor: hand;"
-        );
-
-        playPauseButton.setOnAction(event -> {
-            motorRunning = !motorRunning;
-        });
-
-        // =========================================
-        // SPEED CONTROL
-        // =========================================
-
-        Label speedLabel = createLabel("Motor Speed: 12.0 RPM", 14);
-
-        Slider speedSlider = new Slider(0, 60, 12);
-
-        speedSlider.setShowTickLabels(true);
-        speedSlider.setShowTickMarks(true);
-        speedSlider.setMajorTickUnit(15);
-        speedSlider.setBlockIncrement(1);
-        speedSlider.setFocusTraversable(false);
-
-        speedSlider.setStyle("-fx-accent: #A78BFA;");
-
-        speedSlider.valueProperty().addListener((obs, oldValue, newValue) -> {
-                    motorRPM = newValue.doubleValue();
-                }
-        );
-
-        // =========================================
-        // REVERSE ROTATION
-        // =========================================
-
-        Label directionLabel = createLabel("Direction: Forward", 12);
-
-        Button reverseButton = createButton("Reverse Rotation");
-
-        reverseButton.setOnAction(event -> {
-            direction *= -1;
-        });
-
-        // =========================================
-        // EMERGENCY STOP
-        // =========================================
-
-        Button stopButton = createButton("EMERGENCY STOP");
-
-        stopButton.setStyle(
-                "-fx-background-color: #B91C3C;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-cursor: hand;"
-        );
-
-        stopButton.setOnAction(event -> {
-            motorRunning = false;
-            speedSlider.setValue(0);
-            pressedKeys.clear();
-        });
-
-        // =========================================
-        // CAMERA CONTROLS
-        // =========================================
-
-        Label cameraTitle = sectionTitle("CAMERA CONTROLS");
-
-        Button resetButton = createButton("Reset View");
-
-        resetButton.setOnAction(event -> {
-            resetCamera(camera);
-        });
-
-        Button zoomInButton = createButton("Zoom In");
-
-        zoomInButton.setOnAction(event -> {
-            zoomCamera(camera, 150);
-        });
-
-        Button zoomOutButton = createButton("Zoom Out");
-
-        zoomOutButton.setOnAction(event -> {
-            zoomCamera(camera, -150);
-        });
-
-        HBox zoomButtons = new HBox(8, zoomInButton, zoomOutButton);
-
-        HBox.setHgrow(zoomInButton, Priority.ALWAYS);
-        HBox.setHgrow(zoomOutButton, Priority.ALWAYS);
-
-        ComboBox<String> cameraPreset = new ComboBox<>();
-
-        cameraPreset.getItems().addAll(
-                "Perspective View",
-                "Front View",
-                "Side View",
-                "Top View"
-        );
-
-        cameraPreset.setValue("Perspective View");
-        cameraPreset.setMaxWidth(Double.MAX_VALUE);
-        cameraPreset.setFocusTraversable(false);
-
-        cameraPreset.setOnAction(event -> {
-
-            resetCamera(camera);
-
-            switch (cameraPreset.getValue()) {
-
-                case "Front View" -> {
-                    rotateX.setAngle(0);
-                    rotateY.setAngle(0);
-                }
-
-                case "Side View" -> {
-                    rotateX.setAngle(0);
-                    rotateY.setAngle(90);
-                }
-
-                case "Top View" -> {
-                    rotateX.setAngle(-90);
-                    rotateY.setAngle(0);
-                }
-
-                default -> {
-                    rotateX.setAngle(-15);
-                    rotateY.setAngle(25);
-                }
-            }
-        });
-
-        // =========================================
-        // GEAR CUSTOMIZATION
-        // =========================================
-
-        Label appearanceTitle = sectionTitle("GEAR APPEARANCE");
-
-        ComboBox<String> gearSelector = new ComboBox<>();
-
-        for (int i = 1; i <= gears.length; i++) {
-            gearSelector.getItems().add("Gear " + i);
-        }
-
-        gearSelector.getSelectionModel().selectFirst();
-        gearSelector.setMaxWidth(Double.MAX_VALUE);
-        gearSelector.setFocusTraversable(false);
-
-        ColorPicker colorPicker = new ColorPicker(Color.DODGERBLUE);
-
-        colorPicker.setMaxWidth(Double.MAX_VALUE);
-        colorPicker.setFocusTraversable(false);
-
-        Color[] gearColors = {
-                Color.DODGERBLUE,
-                Color.SILVER,
-                Color.SILVER,
-                Color.GOLDENROD,
-                Color.GOLDENROD,
-                Color.GOLDENROD,
-                Color.MEDIUMSEAGREEN,
-                Color.MEDIUMSEAGREEN,
-                Color.MEDIUMSEAGREEN,
-                Color.web("#B87333"),
-                Color.SILVER,
-                Color.CRIMSON
-        };
-
-        Color[] originalColors = gearColors.clone();
-
-        gearSelector.setOnAction(event -> {
-
-            int index = gearSelector.getSelectionModel().getSelectedIndex();
-
-            if (index >= 0) {
-                colorPicker.setValue(gearColors[index]);
-            }
-        });
-
-        colorPicker.setOnAction(event -> {
-
-            int index = gearSelector.getSelectionModel().getSelectedIndex();
-
-            if (index >= 0) {
-
-                Color selectedColor = colorPicker.getValue();
-
-                gearColors[index] = selectedColor;
-
-                changeGearColor(gears[index].getHolder(), selectedColor);
-            }
-        });
-
-        Button resetColors = createButton("Reset Colors");
-
-        resetColors.setOnAction(event -> {
-
-            for (int i = 0; i < gears.length; i++) {
-
-                gearColors[i] = originalColors[i];
-
-                changeGearColor(gears[i].getHolder(), originalColors[i]);
-            }
-
-            int index = gearSelector.getSelectionModel().getSelectedIndex();
-
-            if (index >= 0) {
-                colorPicker.setValue(gearColors[index]);
-            }
-        });
-
-        // =========================================
-        // WIREFRAME MODE
-        // =========================================
-
-        CheckBox wireframe = new CheckBox("Wireframe Mode");
-
-        wireframe.setSelected(false);
-        wireframe.setFocusTraversable(false);
-
-        wireframe.setStyle("-fx-text-fill: #D8CCFF;");
-
-        wireframe.setOnAction(event -> {
-
-            DrawMode mode = wireframe.isSelected()
-                    ? DrawMode.LINE
-                    : DrawMode.FILL;
-
-            for (Gear gear : gears) {
-                changeDrawMode(gear.getHolder(), mode);
-            }
-        });
-
-        // =========================================
-        // BACKGROUND CUSTOMIZATION
-        // =========================================
-
-        ComboBox<String> backgroundSelector = new ComboBox<>();
-
-        backgroundSelector.getItems().addAll(
-                "Dark Background",
-                "Purple Background",
-                "Blue Background",
-                "Light Background"
-        );
-
-        backgroundSelector.setValue("Dark Background");
-        backgroundSelector.setMaxWidth(Double.MAX_VALUE);
-        backgroundSelector.setFocusTraversable(false);
-
-        backgroundSelector.setOnAction(event -> {
-
-            Color background = switch (backgroundSelector.getValue()) {
-
-                case "Purple Background" -> Color.web("#29203D");
-
-                case "Blue Background" -> Color.web("#142536");
-
-                case "Light Background" -> Color.web("#DCE1EB");
-
-                default -> Color.web("#191B23");
-            };
-
-            subScene.setFill(background);
-        });
-
-        // =========================================
-        // GEAR INFORMATION
-        // =========================================
-
-        Label infoTitle = sectionTitle("GEAR INFORMATION");
-
-        Label gearInfo = createLabel(
-                "Total Gears: 12\n" +
-                        "Teeth per Gear: 20\n" +
-                        "Gear Ratio: 1:1\n" +
-                        "Model Format: OBJ",
-                13
-        );
-
-        gearInfo.setMaxWidth(Double.MAX_VALUE);
-
-        // =========================================
-        // KEYBOARD INSTRUCTIONS
-        // =========================================
-
-        Label keyboardTitle = sectionTitle("KEYBOARD SHORTCUTS");
-
-        Label instructions = createLabel(
-                "P — Play / Pause\n" +
-                        "F — Reverse Rotation\n" +
-                        "R — Reset View\n" +
-                        "Up / Down — Motor Speed\n" +
-                        "W / A / S / D — Move\n" +
-                        "Space — Move Model Up\n" +
-                        "Shift — Move Model Down\n" +
-                        "Mouse Drag — Rotate\n" +
-                        "Scroll — Zoom\n" +
-                        "Esc — Emergency Stop",
-                12
-        );
-
-        instructions.setStyle("-fx-text-fill: #BDB4D5;" + "-fx-font-size: 12px;");
-
-        instructions.setMaxWidth(Double.MAX_VALUE);
-
-        // =========================================
-        // ADD CONTROL PANEL COMPONENTS
-        // =========================================
-
-        controlPanel.getChildren().addAll(
-                title,
-                statusLabel,
-                playPauseButton,
-                speedLabel,
-                speedSlider,
-                directionLabel,
-                reverseButton,
-                stopButton,
-
-                new Separator(),
-
-                cameraTitle,
-                cameraPreset,
-                resetButton,
-                zoomButtons,
-
-                new Separator(),
-
-                appearanceTitle,
-                gearSelector,
-                colorPicker,
-                resetColors,
-                wireframe,
-                backgroundSelector,
-
-                new Separator(),
-
-                infoTitle,
-                gearInfo,
-
-                new Separator(),
-
-                keyboardTitle,
-                instructions
-        );
-
-        ScrollPane panelScroll = new ScrollPane(controlPanel);
-
-        panelScroll.setFitToWidth(true);
-        panelScroll.setPrefWidth(290);
-        panelScroll.setMinWidth(290);
-        panelScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-
-        panelScroll.setFocusTraversable(false);
-
-        panelScroll.setStyle("-fx-background: #241F35;" +
-                        "-fx-background-color: #241F35;" +
-                        "-fx-border-color: transparent;"
-        );
-
-        // =========================================
-        // BOTTOM STATUS BAR
-        // =========================================
-
-        Label bottomStatus = createLabel("SYSTEM ONLINE", 12);
-
-        Label bottomSpeed = createLabel("12.0 RPM", 12);
-
-        Label bottomInfo = createLabel("12 GEARS  |  3D SIMULATION", 12);
-
-        Region spacer1 = new Region();
-        Region spacer2 = new Region();
-
-        HBox.setHgrow(spacer1, Priority.ALWAYS);
-        HBox.setHgrow(spacer2, Priority.ALWAYS);
-
-        HBox footer = new HBox(15, bottomStatus, spacer1, bottomSpeed, spacer2, bottomInfo);
-
-        footer.setAlignment(Pos.CENTER_LEFT);
-        footer.setPadding(new Insets(10, 20, 10, 20));
-
-        footer.setStyle("-fx-background-color: #241D38;" +
-                        "-fx-border-color: #51446D;" +
-                        "-fx-border-width: 1 0 0 0;"
-        );
-
-        // =========================================
-        // MAIN LAYOUT
-        // =========================================
-
-        BorderPane mainLayout = new BorderPane();
-
-        mainLayout.setTop(header);
-        mainLayout.setCenter(modelPane);
-        mainLayout.setRight(panelScroll);
-        mainLayout.setBottom(footer);
-
-        mainLayout.setStyle("-fx-background-color: #191B23;");
-
-        Scene scene = new Scene(mainLayout, 1280, 800);
-
-        // Do NOT add scene.setCamera(camera).
-        // The camera already belongs to subScene.
+        scene.setFill(Color.rgb(25, 28, 35));
+        scene.setCamera(camera);
 
         // =========================================
         // KEYBOARD CONTROLS
         // =========================================
 
-        scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+        scene.setOnKeyPressed(event -> {
 
-                    KeyCode key = event.getCode();
+            boolean newPress =
+                    pressedKeys.add(event.getCode());
 
-                    if (scene.getFocusOwner() instanceof ComboBox || scene.getFocusOwner() instanceof ColorPicker) {
-                        return;
-                    }
+            if (!newPress) {
+                return;
+            }
 
-                    boolean supported = switch (key) {
-                        case P, F, R, UP, DOWN, W, A, S, D, SPACE, SHIFT, ESCAPE -> true;
-                        default -> false;
-                    };
+            switch (event.getCode()) {
 
-                    if (!supported) {
-                        return;
-                    }
+                case P ->
+                        motorRunning = !motorRunning;
 
-                    boolean newPress = pressedKeys.add(key);
+                case UP ->
+                        motorRPM += 5;
 
-                    if (!newPress) {
-                        event.consume();
-                        return;
-                    }
+                case DOWN ->
+                        motorRPM = Math.max(
+                                0, motorRPM - 5
+                        );
 
-                    switch (key) {
+                case F ->
+                        motorRPM = -motorRPM;
 
-                        case P -> {
-                            motorRunning = !motorRunning;
-                        }
+                case R -> {
 
-                        case F -> {
-                            direction *= -1;
-                        }
+                    camera.setTranslateX(150);
+                    camera.setTranslateY(-100);
+                    camera.setTranslateZ(-1800);
 
-                        case R -> {
-                            resetCamera(camera);
-                        }
-
-                        case UP -> {
-                            speedSlider.setValue(Math.min(60, motorRPM + 5));
-                        }
-
-                        case DOWN -> {
-                            speedSlider.setValue(Math.max(0, motorRPM - 5));
-                        }
-
-                        case ESCAPE -> {
-                            motorRunning = false;
-                            speedSlider.setValue(0);
-                            pressedKeys.clear();
-                        }
-
-                        default -> {
-                        }
-                    }
-
-                    event.consume();
-                });
-
-        scene.addEventFilter(KeyEvent.KEY_RELEASED, event -> {
-                    pressedKeys.remove(event.getCode());
+                    rotateX.setAngle(-15);
+                    rotateY.setAngle(25);
                 }
+
+                default -> {
+                }
+            }
+        });
+
+        scene.setOnKeyReleased(event ->
+                pressedKeys.remove(event.getCode())
         );
 
-        stage.focusedProperty().addListener((obs, oldValue, focused) -> {
+        stage.focusedProperty().addListener(
+                (obs, oldValue, focused) -> {
 
                     if (!focused) {
                         pressedKeys.clear();
@@ -779,249 +325,140 @@ public class ModelView extends Application {
         // MOUSE ROTATION
         // =========================================
 
-        subScene.setOnMousePressed(event -> {
-
-            modelPane.requestFocus();
+        scene.setOnMousePressed(event -> {
 
             mouseX = event.getSceneX();
             mouseY = event.getSceneY();
         });
 
-        subScene.setOnMouseDragged(event -> {
+        scene.setOnMouseDragged(event -> {
 
-            double deltaX = event.getSceneX() - mouseX;
+            double deltaX =
+                    event.getSceneX() - mouseX;
 
-            double deltaY = event.getSceneY() - mouseY;
+            double deltaY =
+                    event.getSceneY() - mouseY;
 
-            rotateY.setAngle(rotateY.getAngle() + deltaX * 0.4);
+            rotateY.setAngle(
+                    rotateY.getAngle() + deltaX * 0.4
+            );
 
-            rotateX.setAngle(rotateX.getAngle() - deltaY * 0.4);
+            rotateX.setAngle(
+                    rotateX.getAngle() - deltaY * 0.4
+            );
 
             mouseX = event.getSceneX();
             mouseY = event.getSceneY();
         });
 
-        subScene.setOnScroll(event -> {
+        // Mouse wheel zoom
+        scene.setOnScroll(event -> {
 
-            zoomCamera(camera, event.getDeltaY() * 2);
-
-            event.consume();
+            camera.setTranslateZ(
+                    camera.getTranslateZ()
+                            + event.getDeltaY()
+            );
         });
 
         // =========================================
-        // ANIMATION
+        // ANIMATION AND MOTOR
         // =========================================
 
-        AnimationTimer animation = new AnimationTimer() {
+        AnimationTimer animation =
+                new AnimationTimer() {
 
-            private long previousTime = 0;
+                    private long previousTime = 0;
 
-            @Override
-            public void handle(long now) {
+                    @Override
+                    public void handle(long now) {
 
-                if (previousTime == 0) {
-                    previousTime = now;
-                    return;
-                }
+                        if (previousTime == 0) {
 
-                double deltaTime = (now - previousTime) / 1_000_000_000.0;
+                            previousTime = now;
+                            return;
+                        }
 
-                previousTime = now;
+                        double deltaTime =
+                                (now - previousTime)
+                                        / 1_000_000_000.0;
 
-                deltaTime = Math.min(deltaTime, 0.05);
+                        previousTime = now;
 
-                // Animate only the driving gear
-                if (motorRunning) {
+                        deltaTime = Math.min(deltaTime, 0.05);
 
-                    motorAngle += motorRPM * direction * 6 * deltaTime;
+                        // Animate ONLY the driving gear
+                        if (motorRunning) {
 
-                    g1.getSpinner().setRotate(motorAngle);
-                }
+                            motorAngle +=
+                                    motorRPM * 6 * deltaTime;
 
-                // Update status
-                if (motorRunning && motorRPM > 0) {
+                            g1.getSpinner().setRotate(
+                                    motorAngle
+                            );
+                        }
 
-                    statusLabel.setText("● MOTOR RUNNING");
+                        // Camera movement
+                        double speed = 350 * deltaTime;
 
-                    statusLabel.setStyle("-fx-text-fill: #4ADE80;" + "-fx-font-weight: bold;");
+                        if (pressedKeys.contains(KeyCode.W)) {
 
-                    bottomStatus.setText("SYSTEM RUNNING");
+                            camera.setTranslateZ(
+                                    camera.getTranslateZ()
+                                            + speed
+                            );
+                        }
 
-                } else {
+                        if (pressedKeys.contains(KeyCode.S)) {
 
-                    statusLabel.setText("● MOTOR STOPPED");
+                            camera.setTranslateZ(
+                                    camera.getTranslateZ()
+                                            - speed
+                            );
+                        }
 
-                    statusLabel.setStyle("-fx-text-fill: #FB7185;" + "-fx-font-weight: bold;");
+                        if (pressedKeys.contains(KeyCode.A)) {
 
-                    bottomStatus.setText("SYSTEM STOPPED");
-                }
+                            camera.setTranslateX(
+                                    camera.getTranslateX()
+                                            - speed
+                            );
+                        }
 
-                playPauseButton.setText(motorRunning ? "Pause" : "Play");
+                        if (pressedKeys.contains(KeyCode.D)) {
 
-                speedLabel.setText(String.format("Motor Speed: %.1f RPM", motorRPM));
+                            camera.setTranslateX(
+                                    camera.getTranslateX()
+                                            + speed
+                            );
+                        }
 
-                bottomSpeed.setText(String.format("%.1f RPM", motorRunning ? motorRPM : 0));
+                        if (pressedKeys.contains(KeyCode.SPACE)) {
 
-                directionLabel.setText(direction == 1
-                                ? "Direction: Forward"
-                                : "Direction: Reverse"
-                );
+                            camera.setTranslateY(
+                                    camera.getTranslateY()
+                                            - speed
+                            );
+                        }
 
-                // =====================================
-                // CAMERA MOVEMENT
-                // =====================================
+                        if (pressedKeys.contains(KeyCode.SHIFT)) {
 
-                double speed = 350 * deltaTime;
-
-                if (pressedKeys.contains(KeyCode.W)) {
-                    zoomCamera(camera, speed);
-                }
-
-                if (pressedKeys.contains(KeyCode.S)) {
-                    zoomCamera(camera, -speed);
-                }
-
-                if (pressedKeys.contains(KeyCode.A)) {
-
-                    camera.setTranslateX(camera.getTranslateX() - speed);
-                }
-
-                if (pressedKeys.contains(KeyCode.D)) {
-
-                    camera.setTranslateX(camera.getTranslateX() + speed);
-                }
-
-                // Space moves the visible model UP
-                if (pressedKeys.contains(KeyCode.SPACE)) {
-
-                    camera.setTranslateY(camera.getTranslateY() + speed);
-                }
-
-                // Shift moves the visible model DOWN
-                if (pressedKeys.contains(KeyCode.SHIFT)) {
-
-                    camera.setTranslateY(camera.getTranslateY() - speed);
-                }
-            }
-        };
-
-        // =========================================
-        // DISPLAY APPLICATION
-        // =========================================
-
-        stage.setTitle("3D Mechanical Gear Simulator");
-
-        stage.setScene(scene);
-        stage.setMinWidth(950);
-        stage.setMinHeight(650);
-
-        stage.setOnHidden(event -> {
-            animation.stop();
-        });
-
-        stage.show();
-
-        modelPane.requestFocus();
+                            camera.setTranslateY(
+                                    camera.getTranslateY()
+                                            + speed
+                            );
+                        }
+                    }
+                };
 
         animation.start();
+
+        stage.setOnHidden(event -> animation.stop());
+
+        stage.setTitle("3D Mechanical Gear Simulator");
+        stage.setScene(scene);
+        stage.show();
     }
 
-    // =========================================
-    // HELPER METHODS
-    // =========================================
-
-    private Button createButton(String text) {
-
-        Button button = new Button(text);
-
-        button.setMaxWidth(Double.MAX_VALUE);
-        button.setPrefHeight(36);
-        button.setMinHeight(36);
-        button.setFocusTraversable(false);
-        button.setStyle(BUTTON_STYLE);
-
-        return button;
-    }
-
-    private Label createLabel(String text, int size) {
-
-        Label label = new Label(text);
-
-        label.setStyle("-fx-text-fill: white;" + "-fx-font-size: " + size + "px;");
-
-        label.setWrapText(true);
-
-        return label;
-    }
-
-    private Label sectionTitle(String text) {
-
-        Label label = new Label(text);
-
-        label.setMaxWidth(Double.MAX_VALUE);
-
-        label.setStyle("-fx-text-fill: #BCA7FF;" +
-                        "-fx-font-size: 12px;" +
-                        "-fx-font-weight: bold;"
-        );
-
-        return label;
-    }
-
-    private void resetCamera(PerspectiveCamera camera) {
-
-        camera.setTranslateX(150);
-        camera.setTranslateY(-100);
-        camera.setTranslateZ(-1800);
-
-        rotateX.setAngle(-15);
-        rotateY.setAngle(25);
-    }
-
-    private void zoomCamera(PerspectiveCamera camera, double amount) {
-
-        double newZ = camera.getTranslateZ() + amount;
-
-        newZ = Math.max(-6000, Math.min(-650, newZ));
-
-        camera.setTranslateZ(newZ);
-    }
-
-    private void changeGearColor(Node node, Color color) {
-
-        if (node instanceof MeshView meshView) {
-
-            PhongMaterial material = new PhongMaterial(color);
-
-            material.setSpecularColor(Color.WHITE);
-            material.setSpecularPower(32);
-
-            meshView.setMaterial(material);
-        }
-
-        if (node instanceof Parent parent) {
-
-            for (Node child : parent.getChildrenUnmodifiable()) {
-
-                changeGearColor(child, color);
-            }
-        }
-    }
-
-    private void changeDrawMode(Node node, DrawMode mode) {
-
-        if (node instanceof MeshView meshView) {
-            meshView.setDrawMode(mode);
-        }
-
-        if (node instanceof Parent parent) {
-
-            for (Node child : parent.getChildrenUnmodifiable()) {
-
-                changeDrawMode(child, mode);
-            }
-        }
-    }
     public static void main(String[] args) {
         launch(args);
     }

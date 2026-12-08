@@ -1,5 +1,7 @@
 # Extracted from gear.obj: Cylinder.025_Cylinder.027
 # Centered at bounding-box origin; original scale preserved
+mtllib gear_01.mtl
+usemtl GearPreview01
 o gear_01
 v 0.078010000 0.442424500 0.000000500
 v 0.153652000 0.422155500 0.000000500
