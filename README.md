@@ -9,6 +9,10 @@ The project was developed for CSC311 Advanced Programming and demonstrates 3D co
 - Twelve-position mechanical gear chain with perpendicular and diagonal orientations
 - Tooth-based gear ratios and opposite-direction rotation
 - Support for independently rotating components in imported OBJ models
+- Four imported OBJ model previews with MTL materials
+- Movable box, sphere, and cylinder primitives
+- Drag-to-position support for gears and primitive objects
+- X, Y, and Z coordinate axes
 - Interactive graphical control panel
 - Play and Pause motor controls
 - Adjustable motor speed from 0 to 60 RPM
@@ -144,7 +148,8 @@ The initial motor speed is 12 RPM. Users can adjust the speed and change the rot
 | Reset View | Restore the default camera view |
 | Zoom In | Move the camera closer to the model |
 | Zoom Out | Move the camera farther from the model |
-| Mouse Drag | Rotate the 3D scene |
+| Mouse Drag on an object | Reposition the selected gear or primitive |
+| Mouse Drag on empty space | Rotate the 3D scene |
 | Mouse Wheel | Adjust the camera zoom |
 
 Camera controls allow users to observe the mechanical gear system from different perspectives.
@@ -204,7 +209,9 @@ The scene demonstrates:
 - Vertical gear connections
 - Perpendicular gear orientations
 - Diagonal gear orientations
-- Imported 3D meshes
+- Four additional imported OBJ models with MTL materials
+- Movable box, sphere, and cylinder primitives
+- X, Y, and Z coordinate axes
 - Individual gear materials
 - Three-dimensional lighting
 - Perspective camera visualization
