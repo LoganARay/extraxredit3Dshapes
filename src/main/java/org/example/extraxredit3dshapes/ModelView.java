@@ -669,6 +669,8 @@ public class ModelView extends Application {
 
         gearInfo.setMaxWidth(Double.MAX_VALUE);
 
+        RenderingInspector renderingInspector = new RenderingInspector(gears);
+
         // =========================================
         // KEYBOARD INSTRUCTIONS
         // =========================================
@@ -727,6 +729,10 @@ public class ModelView extends Application {
 
                 infoTitle,
                 gearInfo,
+
+                new Separator(),
+
+                renderingInspector,
 
                 new Separator(),
 
